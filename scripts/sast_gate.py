@@ -99,8 +99,10 @@ def severity_of(finding):
     if impact in levels:
         return levels[impact]
     # neu khong nhan dien duoc thi dung muc do cua cong cu
+    # semgrep co ten moi (CRITICAL, HIGH, MEDIUM, LOW) va ten cu (ERROR, WARNING, INFO)
     fallback = str(extra.get("severity") or "").upper()
-    return {"ERROR": "HIGH", "WARNING": "MEDIUM", "INFO": "LOW"}.get(fallback, "UNKNOWN")
+    levels.update({"ERROR": "HIGH", "WARNING": "MEDIUM"})
+    return levels.get(fallback, "UNKNOWN")
 
 
 def classify(data, scanner_exit, gate_order):
