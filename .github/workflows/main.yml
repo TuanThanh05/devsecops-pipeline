@@ -93,6 +93,9 @@ jobs:
           semgrep scan \
             --config p/security-audit \
             --config p/owasp-top-ten \
+            --config p/default \
+            --config p/python \
+            --config r/python.lang.security.audit.formatted-sql-query.formatted-sql-query \
             --exclude .github/workflows/main.yml \
             --metrics off \
             --strict \
