@@ -10,7 +10,7 @@ TITLE = "SAST Report (Semgrep)"
 LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
 MAX_ROWS = 30
 # khi doi bo quy tac hoac pham vi, phai sua dong thoi trong main.yml
-RULESETS = "p/security-audit, p/owasp-top-ten"
+RULESETS = "p/security-audit, p/owasp-top-ten, p/default, p/python, formatted-sql-query"
 SCOPE = "whole repository, except .github/workflows/main.yml"
 DETAIL_HEADER = [
     "| Rule | File | Line | Severity |",
