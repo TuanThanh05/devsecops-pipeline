@@ -176,3 +176,9 @@ if __name__ == "__main__":
     # Đặt debug=False để tuân thủ chuẩn bảo mật SAST (Semgrep) trong DevSecOps Pipeline
     port = int(os.getenv("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)  # nosemgrep
+
+
+def find_city(name):
+    import sqlite3
+    conn = sqlite3.connect("cities.db")
+    return conn.execute("SELECT * FROM cities WHERE name = '%s'" % name).fetchall()
