@@ -10,7 +10,7 @@ TITLE = "SAST Report (Semgrep)"
 LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
 MAX_ROWS = 30
 # khi doi bo quy tac hoac pham vi, phai sua dong thoi trong main.yml
-RULESETS = "p/security-audit, p/owasp-top-ten"
+RULESETS = "p/security-audit, p/owasp-top-ten, p/default, p/python, formatted-sql-query"
 SCOPE = "whole repository, except .github/workflows/main.yml"
 DETAIL_HEADER = [
     "| Rule | File | Line | Severity |",
@@ -99,8 +99,10 @@ def severity_of(finding):
     if impact in levels:
         return levels[impact]
     # neu khong nhan dien duoc thi dung muc do cua cong cu
+    # semgrep co ten moi (CRITICAL, HIGH, MEDIUM, LOW) va ten cu (ERROR, WARNING, INFO)
     fallback = str(extra.get("severity") or "").upper()
-    return {"ERROR": "HIGH", "WARNING": "MEDIUM", "INFO": "LOW"}.get(fallback, "UNKNOWN")
+    levels.update({"ERROR": "HIGH", "WARNING": "MEDIUM"})
+    return levels.get(fallback, "UNKNOWN")
 
 
 def classify(data, scanner_exit, gate_order):

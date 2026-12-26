@@ -109,7 +109,7 @@ flowchart LR
 | Job | Các bước chính | Phụ thuộc |
 |---|---|---|
 | **Secret Scan** | Checkout toàn bộ lịch sử → Gitleaks ghi `results.sarif` → `secret_gate.py` → lưu artifact | — |
-| **Static Code Analysis** | Cài Semgrep 1.183.0 → quét với bộ rule `p/security-audit`, `p/owasp-top-ten` → `sast_gate.py` → lưu artifact | — |
+| **Static Code Analysis** | Cài Semgrep 1.183.0 → quét với các bộ rule `p/security-audit`, `p/owasp-top-ten`, `p/default`, `p/python` và rule `formatted-sql-query` → `sast_gate.py` → lưu artifact | — |
 | **Software Composition Analysis** | Trivy `fs` quét `requirements.txt` → `sca_gate.py` → lưu artifact | — |
 | **Build And Scan Container** | `docker build` → chạy thử, gọi `/health` → kiểm tra user `appuser` → Trivy quét image → `container_gate.py` → lưu artifact | 3 job tầng 1 |
 | **Deploy to Production** | Gọi Render Deploy Hook kèm mã commit → (tuỳ chọn) chờ `/health` trả đúng commit | 4 job quét, chỉ khi push vào `main` |
@@ -248,7 +248,8 @@ GATE_SEVERITY=HIGH,CRITICAL BLOCK_UNFIXED=false python3 scripts/container_gate.p
 
 # SAST (script đọc thêm file semgrep-exit-code.txt cùng thư mục với báo cáo)
 mkdir -p out
-semgrep scan --config p/security-audit --config p/owasp-top-ten --metrics off --strict \
+semgrep scan --config p/security-audit --config p/owasp-top-ten --config p/default --config p/python \
+  --config r/python.lang.security.audit.formatted-sql-query.formatted-sql-query --metrics off --strict \
   --json-output out/semgrep.json . ; echo $? > out/semgrep-exit-code.txt
 GATE_SEVERITY=HIGH,CRITICAL python3 scripts/sast_gate.py --report out/semgrep.json
 
@@ -335,7 +336,7 @@ Nhóm **không** viết các công cụ quét bảo mật. Toàn bộ khả năn
 | [Gitleaks](https://github.com/gitleaks/gitleaks) | Zachary Rice và cộng đồng | MIT | Quét secret |
 | [gitleaks-action](https://github.com/gitleaks/gitleaks-action) | Gitleaks LLC | EULA riêng (miễn phí cho repo của tài khoản cá nhân) | Chạy Gitleaks trên GitHub Actions |
 | [Semgrep CE](https://github.com/semgrep/semgrep) | Semgrep, Inc. | LGPL-2.1-or-later | Quét mã nguồn (SAST) |
-| [Bộ rule Semgrep](https://github.com/semgrep/semgrep-rules) (`p/security-audit`, `p/owasp-top-ten`) | Semgrep, Inc. và cộng đồng | Semgrep Rules License v1.0 | Các mẫu lỗi bảo mật mà Semgrep dùng để quét |
+| [Bộ rule Semgrep](https://github.com/semgrep/semgrep-rules) (`p/security-audit`, `p/owasp-top-ten`, `p/default`, `p/python`, `formatted-sql-query`) | Semgrep, Inc. và cộng đồng | Semgrep Rules License v1.0 | Các mẫu lỗi bảo mật mà Semgrep dùng để quét |
 | [Trivy](https://github.com/aquasecurity/trivy) | Aqua Security | Apache-2.0 | SCA và quét image |
 | [trivy-action](https://github.com/aquasecurity/trivy-action) | Aqua Security | Apache-2.0 | Chạy Trivy trên GitHub Actions |
 | [actions/checkout](https://github.com/actions/checkout), [actions/setup-python](https://github.com/actions/setup-python), [actions/upload-artifact](https://github.com/actions/upload-artifact) | GitHub | MIT | Lấy code, cài Python, lưu báo cáo |
